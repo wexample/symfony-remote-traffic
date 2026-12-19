@@ -13,6 +13,7 @@ use Wexample\PhpRemote\Class\RemoteCall;
 use Wexample\SymfonyRemoteTraffic\Class\TrafficSummary;
 use Wexample\SymfonyRemoteTraffic\Entity\TrafficCall;
 use Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository;
+use Wexample\SymfonyRemoteTraffic\Service\TrafficPurgeService;
 use Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder;
 
 /**
@@ -108,6 +109,12 @@ class TrafficReadingTest extends KernelTestCase
         $this->assertSame(1, self::getContainer()->get('test.traffic_purge')->purge());
         $this->assertCount(6, $this->calls->findRecent(100));
         $this->assertSame(0, self::getContainer()->get('test.traffic_purge')->purge());
+    }
+
+    public function testNothingExpiresWithoutARetention(): void
+    {
+        $this->assertNull(new TrafficPurgeService($this->calls, 0)->purge());
+        $this->assertCount(7, $this->calls->findRecent(100));
     }
 
     public function testTheTrafficReadsFromATerminal(): void

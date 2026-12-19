@@ -16,6 +16,8 @@ Each request is a `TrafficCall`:
 
 A request tried again is a row per attempt. The rows are written once what made the requests is over — a response sent, a command ended, a message handled by a worker — or as soon as fifty wait; a request told after that, its answer let go late, is written at once.
 
+Nothing is written while the application holds a transaction open: a row would share its fate, and one refused would take it down with it on PostgreSQL. The rows wait for its end — up to a thousand, past which they are written into it all the same.
+
 What an error status answered is kept whether or not the code that asked read it.
 
 ## Reading it
@@ -62,7 +64,7 @@ Every request is kept, so the table grows by as much as the application asks: th
 
 ```yaml
 wexample_symfony_remote_traffic:
-  enabled: false
+  enabled: false     # or '%env(bool:REMOTE_TRAFFIC)%': read at each request
 ```
 
-Or, to keep the bundle's reading of what is already there while the remotes stop telling: `wexample_symfony_remote: { report_calls: false }`.
+Nothing is kept any more; what is already there still reads. The remotes go on telling their requests to whoever else listens: `wexample_symfony_remote: { report_calls: false }` leaves the transport itself untouched — an option read when the container is built.

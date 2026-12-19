@@ -1,2 +1,6 @@
+parameters:
+  env(TRAFFIC_ENABLED): '0'
+
 wexample_symfony_remote_traffic:
-  enabled: false
+  # Said by the environment, as a deployment turns it off without rebuilding anything.
+  enabled: '%env(bool:TRAFFIC_ENABLED)%'

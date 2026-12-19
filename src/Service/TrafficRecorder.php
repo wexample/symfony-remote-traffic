@@ -7,8 +7,8 @@ use Doctrine\DBAL\Exception as DatabaseException;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\UuidV7;
 use Symfony\Contracts\Service\ResetInterface;
 use Wexample\PhpRemote\Class\RemoteCall;
@@ -18,7 +18,7 @@ use Wexample\SymfonySecurity\Log\SecretMasker;
 
 /**
  * Keeps the calls the remotes report, a row each — those to a host the app
- * leaves out (`excluded_hosts`) excepted.
+ * leaves out (`excluded_hosts`) excepted, and none while it is turned off.
  *
  * They wait in memory and are written together, once what made them is over
  * — a response sent, a command ended, a message handled — or when BUFFER_SIZE
@@ -30,11 +30,16 @@ use Wexample\SymfonySecurity\Log\SecretMasker;
  * Written through the connection rather than the entity manager: a call is
  * recorded around someone else's work, whose manager is neither flushed nor
  * depended on. And a row that cannot be written never fails that work: it is
- * logged and let go.
+ * logged and let go. For the same reason nothing is written while that work
+ * holds a transaction open — a row would share its fate, and one refused
+ * would take it down with it on PostgreSQL —, short of BUFFER_LIMIT calls
+ * waiting, which no memory should be asked to hold.
  */
 class TrafficRecorder implements ResetInterface
 {
     public const int BUFFER_SIZE = 50;
+
+    public const int BUFFER_LIMIT = 1000;
 
     /** @var list<RemoteCall> */
     private array $buffer = [];
@@ -42,29 +47,38 @@ class TrafficRecorder implements ResetInterface
     /** Whether what made the calls is over, until a worker serves the next. */
     private bool $over = false;
 
+    /** What the host of a call left out matches; null when none is. */
+    private readonly ?string $excludedPattern;
+
     /**
-     * @param list<string> $excludedHosts
+     * @param list<string> $excludedHosts each as the `host` column reads it, `*` standing for anything
      */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly SecretMasker $masker,
         private readonly LoggerInterface $logger,
+        #[Autowire('%'.WexampleSymfonyRemoteTrafficExtension::PARAMETER_ENABLED.'%')]
+        private readonly bool $enabled = true,
         #[Autowire('%'.WexampleSymfonyRemoteTrafficExtension::PARAMETER_EXCLUDED_HOSTS.'%')]
-        private readonly array $excludedHosts = [],
+        array $excludedHosts = [],
     ) {
+        $this->excludedPattern = [] === $excludedHosts ? null : '/^(?:'.implode('|', array_map(
+            static fn (string $host): string => str_replace('\\*', '.*', preg_quote($host, '/')),
+            $excludedHosts
+        )).')$/i';
     }
 
     public function record(RemoteCall $call): void
     {
-        foreach ($this->excludedHosts as $pattern) {
-            if (fnmatch($pattern, $call->getHost())) {
-                return;
-            }
+        if (! $this->enabled || (null !== $this->excludedPattern && 1 === preg_match($this->excludedPattern, $call->getHost()))) {
+            return;
         }
 
         $this->buffer[] = $call;
 
-        if ($this->over || count($this->buffer) >= self::BUFFER_SIZE) {
+        if ($this->over) {
+            $this->write();
+        } elseif (count($this->buffer) >= self::BUFFER_SIZE && $this->mayWrite()) {
             $this->write();
         }
     }
@@ -85,6 +99,15 @@ class TrafficRecorder implements ResetInterface
     {
         $this->write();
         $this->over = false;
+    }
+
+    /**
+     * Whether the calls may be written in the middle of the work that makes
+     * them: not inside a transaction of its own, unless too many wait.
+     */
+    private function mayWrite(): bool
+    {
+        return count($this->buffer) >= self::BUFFER_LIMIT || ! $this->entityManager->getConnection()->isTransactionActive();
     }
 
     private function write(): void
@@ -108,7 +131,7 @@ class TrafficRecorder implements ResetInterface
                         // Made from the time of the call: the rows of a same second read in the order the
                         // calls were made, whenever each was told.
                         $column('id') => new UuidV7(UuidV7::generate($call->startedAt)),
-                        $column('remoteKey') => $call->remoteKey,
+                        $column('remoteKey') => null === $call->remoteKey ? null : mb_substr($call->remoteKey, 0, 128),
                         $column('method') => mb_substr($call->method, 0, 16),
                         $column('host') => mb_substr($call->getHost(), 0, 255),
                         // What RemoteCall could not tell a secret from, the app's maskers may.

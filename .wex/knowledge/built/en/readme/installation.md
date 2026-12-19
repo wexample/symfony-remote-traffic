@@ -10,8 +10,8 @@ One table, `remote_traffic_call`: generate its migration as for any entity (`doc
 ```yaml
 # config/packages/wexample_symfony_remote_traffic.yaml — every value optional
 wexample_symfony_remote_traffic:
-  enabled: true          # false: nothing is kept, and the remotes are not asked to tell
-  retention_days: 30     # a request is deleted after this many days; null keeps them all
+  enabled: true          # false: nothing is kept; read at each request, so '%env(bool:REMOTE_TRAFFIC)%' does
+  retention_days: 30     # a request is deleted after this many days; 0 keeps them all
   excluded_hosts: []     # hosts whose requests are not kept: ['mercure', '*.internal.example']
 ```
 

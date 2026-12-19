@@ -15,7 +15,7 @@ class Configuration implements ConfigurationInterface
             ->children()
                 ->booleanNode('enabled')
                     ->defaultTrue()
-                    ->info('False keeps nothing and leaves the remotes unasked: `wexample_symfony_remote.report_calls` is not turned on.')
+                    ->info('False keeps nothing. Read at each request, so an environment variable may say it. The remotes go on telling their requests: `wexample_symfony_remote.report_calls: false` leaves the transport itself untouched.')
                 ->end()
                 ->arrayNode('excluded_hosts')
                     ->info('Hosts whose requests are not kept, each as the `host` column reads it — with its port when the address names one —, `*` standing for anything: the hub an app publishes its live updates to, asked at each of them.')
@@ -23,9 +23,9 @@ class Configuration implements ConfigurationInterface
                     ->defaultValue([])
                 ->end()
                 ->integerNode('retention_days')
-                    ->info('A request is deleted after this many days; null keeps them all.')
+                    ->info('A request is deleted after this many days; 0 keeps them all.')
                     ->defaultValue(30)
-                    ->min(1)
+                    ->min(0)
                 ->end()
             ->end();
 

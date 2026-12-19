@@ -20,8 +20,6 @@ class TrafficCallRepository extends AbstractRepository
 {
     use TrafficCallEntityManipulatorTrait;
 
-    private const string DATE_FORMAT = 'Y-m-d H:i:s';
-
     /**
      * The latest calls, the last started first.
      *

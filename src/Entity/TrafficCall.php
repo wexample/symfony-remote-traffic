@@ -3,6 +3,7 @@
 namespace Wexample\SymfonyRemoteTraffic\Entity;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
@@ -130,7 +131,8 @@ class TrafficCall extends AbstractEntity
 
     public function getStartedAt(): DateTimeImmutable
     {
-        return $this->startedAt;
+        // Written in UTC, read back by Doctrine in the server's own zone: the same wall time, said in UTC again.
+        return new DateTimeImmutable($this->startedAt->format('Y-m-d H:i:s'), new DateTimeZone('UTC'));
     }
 
     public function getError(): ?string

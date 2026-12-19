@@ -10,7 +10,7 @@ wexample_symfony_security:
 
 wexample_symfony_remote_traffic:
   # What the app asks at every live update, and a family of hosts it does not want kept.
-  excluded_hosts: ['hub.test:3000', '*.internal.test']
+  excluded_hosts: ['hub.test:3000', '*.internal.test', '[::1]:3000']
 
 wexample_symfony_remote:
   clients:

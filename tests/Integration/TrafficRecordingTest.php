@@ -3,6 +3,7 @@
 namespace Wexample\SymfonyRemoteTraffic\Tests\Integration;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
@@ -122,7 +123,7 @@ class TrafficRecordingTest extends KernelTestCase
 
     public function testAHostTheAppLeavesOutIsNotKept(): void
     {
-        foreach (['http://hub.test:3000/.well-known/mercure', 'https://cache.internal.test/purge', 'https://hub.test/elsewhere', 'https://feed.test/items'] as $url) {
+        foreach (['http://hub.test:3000/.well-known/mercure', 'https://cache.internal.test/purge', 'http://[::1]:3000/render', 'https://hub.test/elsewhere', 'https://feed.test/items'] as $url) {
             $this->httpClient->request('POST', $url)->getContent();
         }
 
@@ -170,6 +171,59 @@ class TrafficRecordingTest extends KernelTestCase
             ['https://feed.test/third', 'https://feed.test/second', 'https://feed.test/first'],
             array_map(static fn (TrafficCall $call): string => $call->getUrl(), $this->calls->findRecent(10))
         );
+    }
+
+    public function testNothingIsWrittenInsideATransactionOfTheAppsOwnUntilItEnds(): void
+    {
+        $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
+        $connection->beginTransaction();
+
+        for ($index = 0; $index <= TrafficRecorder::BUFFER_SIZE; ++$index) {
+            $this->recorder->record(new RemoteCall('import', 'GET', 'https://feed.test/page/'.$index, 200));
+        }
+
+        // More wait than are written at once elsewhere, and none is: a row would share the fate of the work.
+        $this->assertSame([], $this->calls->findRecent(1));
+
+        $connection->rollBack();
+        $this->recorder->record(new RemoteCall('import', 'GET', 'https://feed.test/page/last', 200));
+
+        // Its work undone, what the app asked is kept all the same.
+        $this->assertCount(TrafficRecorder::BUFFER_SIZE + 2, $this->calls->findRecent(1000));
+    }
+
+    public function testTooManyWaitingAreWrittenEvenInsideATransaction(): void
+    {
+        $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
+        $connection->beginTransaction();
+
+        for ($index = 0; $index < TrafficRecorder::BUFFER_LIMIT; ++$index) {
+            $this->recorder->record(new RemoteCall('import', 'GET', 'https://feed.test/page/'.$index, 200));
+        }
+
+        $this->assertCount(TrafficRecorder::BUFFER_LIMIT, $this->calls->findRecent(TrafficRecorder::BUFFER_LIMIT + 1));
+
+        $connection->rollBack();
+    }
+
+    public function testACallIsDatedInUtcWhateverTheZoneOfTheServer(): void
+    {
+        $zone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            $at = new DateTimeImmutable('2026-12-19 23:30:00', new DateTimeZone('Europe/Paris'));
+            $this->recorder->record(new RemoteCall('import', 'GET', 'https://feed.test/items', 200, startedAt: $at));
+            $this->recorder->flush();
+            self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+            $kept = $this->calls->findRecent(1)[0]->getStartedAt();
+        } finally {
+            date_default_timezone_set($zone);
+        }
+
+        $this->assertSame($at->getTimestamp(), $kept->getTimestamp());
+        $this->assertSame('2026-12-19 22:30:00 UTC', $kept->format('Y-m-d H:i:s T'));
     }
 
     public function testWhatARequestLeftWaitingIsWrittenBeforeAWorkerServesTheNext(): void

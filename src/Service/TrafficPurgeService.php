@@ -17,7 +17,7 @@ class TrafficPurgeService
     public function __construct(
         private readonly TrafficCallRepository $calls,
         #[Autowire('%'.WexampleSymfonyRemoteTrafficExtension::PARAMETER_RETENTION_DAYS.'%')]
-        private readonly ?int $retentionDays,
+        private readonly int $retentionDays,
     ) {
     }
 
@@ -26,7 +26,7 @@ class TrafficPurgeService
      */
     public function purge(): ?int
     {
-        if (null === $this->retentionDays) {
+        if (0 === $this->retentionDays) {
             return null;
         }
 
