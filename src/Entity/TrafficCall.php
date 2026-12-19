@@ -1,0 +1,145 @@
+<?php
+
+namespace Wexample\SymfonyRemoteTraffic\Entity;
+
+use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository;
+
+/**
+ * One request the application made, as its transport reported it (php-remote's
+ * RemoteCall). Written by TrafficRecorder, through the connection; read back
+ * by TrafficCallRepository; deleted past the retention.
+ *
+ * No credential is kept: the address and the texts come redacted by RemoteCall,
+ * then go through the app's maskers.
+ */
+#[ORM\Entity(repositoryClass: TrafficCallRepository::class)]
+#[ORM\Table(name: 'remote_traffic_call')]
+#[ORM\Index(name: 'remote_traffic_call_started', columns: ['started_at'])]
+#[ORM\Index(name: 'remote_traffic_call_remote', columns: ['remote_key', 'started_at'])]
+#[ORM\Index(name: 'remote_traffic_call_host', columns: ['host', 'started_at'])]
+class TrafficCall extends AbstractEntity
+{
+    /**
+     * The remote asked; null for a request no remote claims — sent by the app
+     * through its HttpClient directly.
+     */
+    #[ORM\Column(name: 'remote_key', type: Types::STRING, length: 128, nullable: true)]
+    private ?string $remoteKey = null;
+
+    #[ORM\Column(type: Types::STRING, length: 16)]
+    private string $method;
+
+    /**
+     * Where it went, with the port when the address names one.
+     */
+    #[ORM\Column(type: Types::STRING, length: 255)]
+    private string $host;
+
+    #[ORM\Column(type: Types::TEXT)]
+    private string $url;
+
+    /**
+     * 0 when nothing came.
+     */
+    #[ORM\Column(name: 'status_code', type: Types::SMALLINT)]
+    private int $statusCode;
+
+    /**
+     * Nothing usable came: no answer, one cut on the way, or an error status
+     * (RemoteCall::isFailure()). Kept, so that what counts as a failure is
+     * said once, where the call is made.
+     */
+    #[ORM\Column(type: Types::BOOLEAN)]
+    private bool $failed;
+
+    #[ORM\Column(name: 'duration_ms', type: Types::INTEGER)]
+    private int $durationMs;
+
+    #[ORM\Column(name: 'sent_bytes', type: Types::BIGINT)]
+    private int $sentBytes;
+
+    #[ORM\Column(name: 'received_bytes', type: Types::BIGINT)]
+    private int $receivedBytes;
+
+    /**
+     * UTC.
+     */
+    #[ORM\Column(name: 'started_at', type: Types::DATETIME_IMMUTABLE)]
+    private DateTimeImmutable $startedAt;
+
+    /**
+     * Why nothing usable came, as the transport says it.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $error = null;
+
+    /**
+     * The beginning of what an error status answered.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $excerpt = null;
+
+    public function getRemoteKey(): ?string
+    {
+        return $this->remoteKey;
+    }
+
+    public function getMethod(): string
+    {
+        return $this->method;
+    }
+
+    public function getHost(): string
+    {
+        return $this->host;
+    }
+
+    public function getUrl(): string
+    {
+        return $this->url;
+    }
+
+    public function getStatusCode(): int
+    {
+        return $this->statusCode;
+    }
+
+    public function isFailed(): bool
+    {
+        return $this->failed;
+    }
+
+    public function getDurationMs(): int
+    {
+        return $this->durationMs;
+    }
+
+    public function getSentBytes(): int
+    {
+        return $this->sentBytes;
+    }
+
+    public function getReceivedBytes(): int
+    {
+        return $this->receivedBytes;
+    }
+
+    public function getStartedAt(): DateTimeImmutable
+    {
+        return $this->startedAt;
+    }
+
+    public function getError(): ?string
+    {
+        return $this->error;
+    }
+
+    public function getExcerpt(): ?string
+    {
+        return $this->excerpt;
+    }
+}

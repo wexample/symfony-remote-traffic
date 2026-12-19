@@ -1,0 +1,48 @@
+framework:
+  http_client:
+    # The app's HttpClient answers from the test's script instead of the network.
+    mock_response_factory: Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory
+
+wexample_symfony_security:
+  redaction:
+    # A secret of the app's own, which no remote knows of.
+    query_parameters: ['session']
+
+wexample_symfony_remote_traffic:
+  # What the app asks at every live update, and a family of hosts it does not want kept.
+  excluded_hosts: ['hub.test:3000', '*.internal.test']
+
+wexample_symfony_remote:
+  clients:
+    demo:
+      label: Demo API
+      base_url: https://demo.test
+      api_key: s3cr3t-k3y
+
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: true
+
+  Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory: ~
+
+  # The configured client answers from this queue instead of the network.
+  test.mock_handler:
+    class: GuzzleHttp\Handler\MockHandler
+
+  test.handler_stack:
+    class: GuzzleHttp\HandlerStack
+    factory: [GuzzleHttp\HandlerStack, create]
+    arguments: ['@test.mock_handler']
+
+  Wexample\PhpRemote\Class\ApiClientFactory:
+    arguments:
+      $handlerStack: '@test.handler_stack'
+
+  test.traffic_recorder:
+    alias: Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder
+  test.traffic_calls:
+    alias: Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository
+  test.traffic_purge:
+    alias: Wexample\SymfonyRemoteTraffic\Service\TrafficPurgeService

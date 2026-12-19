@@ -1,11 +1,66 @@
 {
   "name": "wexample/symfony-remote-traffic",
-  "version": "1.0.1",
+  "description": "The requests an application makes to its remotes, kept one row each: where they went, how they ended, how long they took, what an error answered",
   "type": "library",
   "license": "MIT",
+  "version": "1.0.1",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyRemoteTraffic\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Wexample\\SymfonyRemoteTraffic\\Tests\\": "tests/"
+    }
+  },
+  "authors": [
+    {
+      "name": "weeger",
+      "email": "romain.weeger@wexample.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.5",
+    "ext-mbstring": "*",
+    "doctrine/dbal": "^3.8 || ^4.0",
+    "doctrine/doctrine-bundle": "^2.13 || ^3.0",
+    "doctrine/orm": "^3.0",
+    "psr/log": "^2.0 || ^3.0",
+    "symfony/config": "^7.4 || ^8.0",
+    "symfony/console": "^7.4 || ^8.0",
+    "symfony/dependency-injection": "^7.4 || ^8.0",
+    "symfony/doctrine-bridge": "^7.4 || ^8.0",
+    "symfony/event-dispatcher": "^7.4 || ^8.0",
+    "symfony/http-kernel": "^7.4 || ^8.0",
+    "symfony/messenger": "^7.4 || ^8.0",
+    "symfony/scheduler": "^7.4 || ^8.0",
+    "symfony/service-contracts": "^3.4",
+    "symfony/uid": "^7.4 || ^8.0",
+    "wexample/php-file": ">=2.1.0",
+    "wexample/php-remote": ">=4.0.0",
+    "wexample/symfony-helpers": ">=20.0.0",
+    "wexample/symfony-remote": ">=2.4.1",
+    "wexample/symfony-security": ">=6.0.1"
+  },
+  "require-dev": {
+    "guzzlehttp/guzzle": "^7.8",
+    "phpunit/phpunit": "^13",
+    "symfony/http-client": "^7.4 || ^8.0",
+    "wexample/symfony-testing": ">=1.0.86"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../*",
+      "options": {
+        "symlink": true
+      }
+    }
+  ],
+  "extra": {
+    "install": {
+      "bundle_env": "all"
     }
   }
 }

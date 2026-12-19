@@ -1,0 +1,68 @@
+## What is kept
+
+Each request is a `TrafficCall`:
+
+| Field | What it holds |
+|---|---|
+| `remoteKey` | The remote asked; null for a request no remote claims |
+| `method`, `url`, `host` | What was asked, credentials redacted; the host with its port when the address names one |
+| `statusCode` | What came back; 0 when nothing did |
+| `failed` | Nothing usable came: no answer, one cut on the way, or a status from 400 |
+| `durationMs` | The time the transfer took |
+| `sentBytes`, `receivedBytes` | How much went and came |
+| `startedAt` | When, in UTC |
+| `error` | Why nothing usable came, as the transport says it |
+| `excerpt` | The beginning of what an error status answered, up to 2000 characters |
+
+A request tried again is a row per attempt. The rows are written once what made the requests is over — a response sent, a command ended, a message handled by a worker — or as soon as fifty wait; a request told after that, its answer let go late, is written at once.
+
+What an error status answered is kept whether or not the code that asked read it.
+
+## Reading it
+
+```bash
+bin/console remote-traffic:show                     # the last 24 hours per remote and host, then the 10 latest requests
+bin/console remote-traffic:show --hours=1 --last=50
+bin/console remote-traffic:show --remote=kraken --failed   # what kraken failed on, with what it answered
+```
+
+In code, `TrafficCallRepository`:
+
+```php
+$calls->findRecent(50, 'kraken', failedOnly: true);     // list<TrafficCall>, the last started first; '' for the requests no remote claims
+$calls->summarize(new DateTimeImmutable('-24 hours'));  // list<TrafficSummary>: calls, failures, average and longest time, bytes, per remote and host
+$calls->countPerHour($from, $to, 'kraken');             // ['2026-12-19 14' => ['calls' => 120, 'failures' => 3], …]
+```
+
+## Keeping a secret out of it
+
+Three rules apply in turn, the first two before the request reaches this bundle (`php-remote`'s `RemoteCall`):
+
+1. the address loses its user and password, and the value of a query parameter named like a credential — `key`, `api_key`, `token`, `access_token`, `secret`, `signature`… — is replaced by `[redacted]`;
+2. a remote names the secrets it asks with (`AbstractHttpRemote::getSecrets()`; the key of a configured client is named for it), and each is replaced wherever it shows: in the address, in the error, in what was answered;
+3. what is left goes through the application's maskers — those it declares for its logs:
+
+```yaml
+wexample_symfony_security:
+  redaction:
+    query_parameters: ['session']
+```
+
+Headers and what was sent are never kept.
+
+## Letting it expire
+
+```bash
+bin/console remote-traffic:purge     # deletes what is older than retention_days
+```
+
+Every request is kept, so the table grows by as much as the application asks: the purge is what bounds it. `TrafficPurgeService::purge()` is the same from code.
+
+## Turning it off
+
+```yaml
+wexample_symfony_remote_traffic:
+  enabled: false
+```
+
+Or, to keep the bundle's reading of what is already there while the remotes stop telling: `wexample_symfony_remote: { report_calls: false }`.

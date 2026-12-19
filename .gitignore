@@ -36,3 +36,4 @@ coverage*.lcov
 .scannerwork
 /node_modules
 /vendor
+/tests/Fixtures/App/config/reference.php
