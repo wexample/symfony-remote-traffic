@@ -90,6 +90,36 @@ class TrafficReadingTest extends KernelTestCase
         $this->assertSame($this->now->modify('-2 hours')->format('Y-m-d H:i:s'), $summaries[0]->lastCallAt->format('Y-m-d H:i:s'));
     }
 
+    public function testThePeriodIsSummedUpForOneRemoteOrPerRemoteEveryHostTogether(): void
+    {
+        $from = $this->now->modify('-24 hours');
+        $row = static fn (TrafficSummary $summary): array => [$summary->remoteKey, $summary->host, $summary->hosts, $summary->calls, $summary->failures, $summary->averageDurationMs];
+
+        $this->assertSame(
+            [['kraken', 'api.kraken.test', 1, 3, 1, 200], ['kraken', 'futures.kraken.test', 1, 1, 0, 60]],
+            array_map($row, $this->calls->summarize($from, remoteKey: 'kraken'))
+        );
+        $this->assertSame([[null, 'localhost:3000', 1, 1, 0, 15]], array_map($row, $this->calls->summarize($from, remoteKey: '')));
+        $this->assertSame(
+            [['kraken', 'api.kraken.test', 2, 4, 1, 165], ['ecb', 'data.ecb.test', 1, 1, 1, 10000], [null, 'localhost:3000', 1, 1, 0, 15]],
+            array_map($row, $this->calls->summarizePerRemote($from))
+        );
+    }
+
+    public function testTheCallsOfEachRemoteAreCountedPerHour(): void
+    {
+        $hour = fn (string $when): string => $this->now->modify($when)->format('Y-m-d H');
+
+        $this->assertEquals(
+            [
+                'kraken' => [$hour('-3 hours') => 1, $hour('-2 hours') => 2, $hour('-1 hour') => 1],
+                'ecb' => [$hour('-1 hour') => 1],
+                '' => [$hour('-30 minutes') => 1],
+            ],
+            $this->calls->countPerHourPerRemote($this->now->modify('-24 hours'), $this->now->modify('+1 minute'))
+        );
+    }
+
     public function testTheCallsAreCountedPerHour(): void
     {
         $hour = fn (string $when): string => $this->now->modify($when)->format('Y-m-d H');
@@ -103,6 +133,7 @@ class TrafficReadingTest extends KernelTestCase
             $this->calls->countPerHour($this->now->modify('-24 hours'), $this->now->modify('+1 minute'), 'kraken')
         );
         $this->assertSame(6, array_sum(array_column($this->calls->countPerHour($this->now->modify('-24 hours'), $this->now->modify('+1 minute')), 'calls')));
+        $this->assertSame(1, array_sum(array_column($this->calls->countPerHour($this->now->modify('-24 hours'), $this->now->modify('+1 minute'), ''), 'calls')));
     }
 
     public function testACallExpiresAMonthAfterItWasMadeByThePassOfEveryRetention(): void
