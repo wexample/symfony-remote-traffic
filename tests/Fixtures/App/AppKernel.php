@@ -4,6 +4,7 @@ namespace Wexample\SymfonyRemoteTraffic\Tests\Fixtures\App;
 
 use Wexample\SymfonyRemote\WexampleSymfonyRemoteBundle;
 use Wexample\SymfonyRemoteTraffic\WexampleSymfonyRemoteTrafficBundle;
+use Wexample\SymfonyRetention\WexampleSymfonyRetentionBundle;
 use Wexample\SymfonySecurity\WexampleSymfonySecurityBundle;
 use Wexample\SymfonyTesting\Tests\Fixtures\AbstractFixtureKernel;
 
@@ -19,6 +20,7 @@ class AppKernel extends AbstractFixtureKernel
         return [
             new WexampleSymfonySecurityBundle(),
             new WexampleSymfonyRemoteBundle(),
+            new WexampleSymfonyRetentionBundle(),
             new WexampleSymfonyRemoteTrafficBundle(),
         ];
     }

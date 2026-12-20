@@ -54,11 +54,12 @@ Headers and what was sent are never kept.
 
 ## Letting it expire
 
-```bash
-bin/console remote-traffic:purge     # deletes what is older than retention_days
-```
+Every request is kept, so the table grows by as much as the application asks: its retention is what bounds it — thirty days, the policy `remote_traffic_calls` of `symfony-retention`, applied once a day with the others.
 
-Every request is kept, so the table grows by as much as the application asks: the purge is what bounds it. `TrafficPurgeService::purge()` is the same from code.
+```bash
+bin/console retention:list                          # what the application lets expire, and after how long
+bin/console retention:apply remote_traffic_calls    # now, rather than tonight
+```
 
 ## Turning it off
 

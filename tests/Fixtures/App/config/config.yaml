@@ -1,4 +1,7 @@
 framework:
+  messenger:
+    transports:
+      sync: 'sync://'
   http_client:
     # The app's HttpClient answers from the test's script instead of the network.
     mock_response_factory: Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory
@@ -44,5 +47,5 @@ services:
     alias: Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder
   test.traffic_calls:
     alias: Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository
-  test.traffic_purge:
-    alias: Wexample\SymfonyRemoteTraffic\Service\TrafficPurgeService
+  test.retention_runner:
+    alias: Wexample\SymfonyRetention\Service\RetentionRunner

@@ -9,8 +9,6 @@ class WexampleSymfonyRemoteTrafficExtension extends AbstractWexampleSymfonyExten
 {
     public const string PARAMETER_ENABLED = 'wexample_symfony_remote_traffic.enabled';
 
-    public const string PARAMETER_RETENTION_DAYS = 'wexample_symfony_remote_traffic.retention_days';
-
     public const string PARAMETER_EXCLUDED_HOSTS = 'wexample_symfony_remote_traffic.excluded_hosts';
 
     /**
@@ -33,7 +31,6 @@ class WexampleSymfonyRemoteTrafficExtension extends AbstractWexampleSymfonyExten
 
         // Parameters, read where they are used: each may come from the environment.
         $container->setParameter(self::PARAMETER_ENABLED, $config['enabled']);
-        $container->setParameter(self::PARAMETER_RETENTION_DAYS, $config['retention_days']);
         $container->setParameter(self::PARAMETER_EXCLUDED_HOSTS, $config['excluded_hosts']);
 
         $this->loadConfig(

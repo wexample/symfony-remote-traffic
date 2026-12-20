@@ -22,11 +22,6 @@ class Configuration implements ConfigurationInterface
                     ->scalarPrototype()->end()
                     ->defaultValue([])
                 ->end()
-                ->integerNode('retention_days')
-                    ->info('A request is deleted after this many days; 0 keeps them all.')
-                    ->defaultValue(30)
-                    ->min(0)
-                ->end()
             ->end();
 
         return $treeBuilder;

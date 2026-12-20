@@ -13,8 +13,9 @@ use Wexample\PhpRemote\Class\RemoteCall;
 use Wexample\SymfonyRemoteTraffic\Class\TrafficSummary;
 use Wexample\SymfonyRemoteTraffic\Entity\TrafficCall;
 use Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository;
-use Wexample\SymfonyRemoteTraffic\Service\TrafficPurgeService;
+use Wexample\SymfonyRemoteTraffic\Service\TrafficCallRetentionPolicy;
 use Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder;
+use Wexample\SymfonyRetention\Service\RetentionRunner;
 
 /**
  * A known traffic, written as the remotes would report it, read back every way.
@@ -104,17 +105,17 @@ class TrafficReadingTest extends KernelTestCase
         $this->assertSame(6, array_sum(array_column($this->calls->countPerHour($this->now->modify('-24 hours'), $this->now->modify('+1 minute')), 'calls')));
     }
 
-    public function testACallExpiresPastTheRetention(): void
+    public function testACallExpiresAMonthAfterItWasMadeByThePassOfEveryRetention(): void
     {
-        $this->assertSame(1, self::getContainer()->get('test.traffic_purge')->purge());
-        $this->assertCount(6, $this->calls->findRecent(100));
-        $this->assertSame(0, self::getContainer()->get('test.traffic_purge')->purge());
-    }
+        /** @var RetentionRunner $runner */
+        $runner = self::getContainer()->get('test.retention_runner');
 
-    public function testNothingExpiresWithoutARetention(): void
-    {
-        $this->assertNull(new TrafficPurgeService($this->calls, 0)->purge());
-        $this->assertCount(7, $this->calls->findRecent(100));
+        $result = $runner->apply(TrafficCallRetentionPolicy::KEY);
+
+        $this->assertSame(1, $result->expired);
+        $this->assertSame(30, $result->retention->d);
+        $this->assertCount(6, $this->calls->findRecent(100));
+        $this->assertSame(0, $runner->apply(TrafficCallRetentionPolicy::KEY)->expired);
     }
 
     public function testTheTrafficReadsFromATerminal(): void
@@ -132,13 +133,12 @@ class TrafficReadingTest extends KernelTestCase
         $this->assertStringNotContainsString('/render', $display);
     }
 
-    public function testThePurgeRunsFromATerminal(): void
+    public function testTheRetentionIsAmongThoseTheApplicationLists(): void
     {
-        $tester = new CommandTester((new Application(self::$kernel))->find('remote-traffic:purge'));
+        $tester = new CommandTester((new Application(self::$kernel))->find('retention:list'));
 
         $tester->execute([]);
 
-        $tester->assertCommandIsSuccessful();
-        $this->assertStringContainsString('1 requests deleted.', $tester->getDisplay());
+        $this->assertMatchesRegularExpression('/remote_traffic_calls\s+Requests to the remotes\s+30 days\s+its package/', $tester->getDisplay());
     }
 }

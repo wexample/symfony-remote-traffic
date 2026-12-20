@@ -34,13 +34,13 @@
     "symfony/event-dispatcher": "^7.4 || ^8.0",
     "symfony/http-kernel": "^7.4 || ^8.0",
     "symfony/messenger": "^7.4 || ^8.0",
-    "symfony/scheduler": "^7.4 || ^8.0",
     "symfony/service-contracts": "^3.4",
     "symfony/uid": "^7.4 || ^8.0",
     "wexample/php-file": ">=2.1.0",
     "wexample/php-remote": ">=4.0.0",
     "wexample/symfony-helpers": ">=20.0.0",
     "wexample/symfony-remote": ">=2.4.1",
+    "wexample/symfony-retention": ">=1.0.1",
     "wexample/symfony-security": ">=6.0.1"
   },
   "require-dev": {
