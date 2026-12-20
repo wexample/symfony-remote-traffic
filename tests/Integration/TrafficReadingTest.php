@@ -63,6 +63,15 @@ class TrafficReadingTest extends KernelTestCase
         $this->assertSame(['/render'], $urls($this->calls->findRecent(10, '')));
         $this->assertSame(['/rates.xml', '/0/private/Balance'], $urls($this->calls->findRecent(10, failedOnly: true)));
         $this->assertSame(['/0/private/Balance'], $urls($this->calls->findRecent(10, 'kraken', true)));
+
+        // Between two dates, said in any zone: from the first, before the second.
+        $paris = new DateTimeZone('Europe/Paris');
+        $this->assertSame(
+            ['/0/private/Balance', '/0/public/Ticker'],
+            $urls($this->calls->findRecent(10, 'kraken', from: $this->now->modify('-2 hours -1 minute')->setTimezone($paris), to: $this->now->modify('-1 hour')->setTimezone($paris)))
+        );
+        $this->assertSame(['/0/public/Time'], $urls($this->calls->findRecent(10, to: $this->now->modify('-1 day'))));
+        $this->assertSame([], $urls($this->calls->findRecent(10, 'kraken', true, $this->now->modify('-1 hour'))));
     }
 
     public function testThePeriodIsSummedUpPerRemoteAndHostTheMostAskedFirst(): void

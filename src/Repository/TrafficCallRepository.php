@@ -21,7 +21,8 @@ class TrafficCallRepository extends AbstractRepository
     use TrafficCallEntityManipulatorTrait;
 
     /**
-     * The latest calls, the last started first.
+     * The latest calls, the last started first — of all time, or of those
+     * started from $from and before $to.
      *
      * @param string|null $remoteKey of one remote; `` for the requests no remote claims
      *
@@ -31,6 +32,8 @@ class TrafficCallRepository extends AbstractRepository
         int $limit,
         ?string $remoteKey = null,
         bool $failedOnly = false,
+        ?DateTimeImmutable $from = null,
+        ?DateTimeImmutable $to = null,
     ): array {
         $builder = $this->createQueryBuilder('call')
             // The id of a row is made at its writing, in order: it tells apart two calls of the same second.
@@ -46,6 +49,14 @@ class TrafficCallRepository extends AbstractRepository
 
         if ($failedOnly) {
             $builder->andWhere('call.failed = true');
+        }
+
+        if (null !== $from) {
+            $builder->andWhere('call.startedAt >= :from')->setParameter('from', self::toUtc($from), Types::DATETIME_IMMUTABLE);
+        }
+
+        if (null !== $to) {
+            $builder->andWhere('call.startedAt < :to')->setParameter('to', self::toUtc($to), Types::DATETIME_IMMUTABLE);
         }
 
         return $builder->getQuery()->getResult();

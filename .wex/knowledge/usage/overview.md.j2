@@ -32,6 +32,7 @@ In code, `TrafficCallRepository`:
 
 ```php
 $calls->findRecent(50, 'kraken', failedOnly: true);     // list<TrafficCall>, the last started first; '' for the requests no remote claims
+$calls->findRecent(20, 'kraken', true, $from, $to);     // those started from $from and before $to: what it failed on around a moment
 $calls->summarize(new DateTimeImmutable('-24 hours'));  // list<TrafficSummary>: calls, failures, average and longest time, bytes, per remote and host
 $calls->countPerHour($from, $to, 'kraken');             // ['2026-12-19 14' => ['calls' => 120, 'failures' => 3], …]
 ```
