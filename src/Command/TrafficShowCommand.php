@@ -68,7 +68,12 @@ class TrafficShowCommand extends Command
                     $call->getStartedAt()->format('Y-m-d H:i:s'),
                     $call->getRemoteKey() ?? '—',
                     $call->getMethod().' '.mb_strimwidth($call->getUrl(), 0, 80, '…'),
-                    0 === $call->getStatusCode() ? '—' : $call->getStatusCode(),
+                    match ($call->getStatusCode()) {
+                        // What has no status to answer says how it ended.
+                        null => $call->isFailed() ? 'failed' : 'done',
+                        0 => '—',
+                        default => $call->getStatusCode(),
+                    },
                     $call->getDurationMs(),
                     mb_strimwidth(trim((string) preg_replace('/\s+/', ' ', $call->getError().' '.$call->getExcerpt())), 0, 120, '…'),
                 ], $this->calls->findRecent($last, $input->getOption('remote'), $input->getOption('failed')))

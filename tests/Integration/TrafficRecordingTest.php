@@ -135,6 +135,26 @@ class TrafficRecordingTest extends KernelTestCase
         );
     }
 
+    public function testWhatIsNoRequestIsKeptWithoutAStatusAndFailsOnlyWhenStopped(): void
+    {
+        // Two sessions with a mail server, as php-remote's RemoteReporter::observe() tells them.
+        $this->recorder->record(new RemoteCall('imap', 'IMAP', 'imaps://mail.example.org:993', null, 840.0, sentBytes: 120, receivedBytes: 4096));
+        $this->recorder->record(new RemoteCall('imap', 'IMAP', 'imaps://mail.example.org:993', null, 15.0, 'Connection refused.'));
+        $this->recorder->flush();
+
+        [$refused, $done] = $this->calls->findRecent(10, 'imap');
+
+        $this->assertNull($done->getStatusCode());
+        $this->assertFalse($done->isFailed());
+        $this->assertSame(['IMAP', 'mail.example.org:993', 840, 4096], [$done->getMethod(), $done->getHost(), $done->getDurationMs(), $done->getReceivedBytes()]);
+        $this->assertNull($refused->getStatusCode());
+        $this->assertTrue($refused->isFailed());
+        $this->assertSame('Connection refused.', $refused->getError());
+
+        $summary = $this->calls->summarize(new DateTimeImmutable('-1 hour'), null, 'imap')[0];
+        $this->assertSame([2, 1], [$summary->calls, $summary->failures]);
+    }
+
     public function testACallToldOnceTheWorkIsOverIsWrittenAtOnce(): void
     {
         $this->recorder->record(new RemoteCall('import', 'GET', 'https://feed.test/page/1', 200));

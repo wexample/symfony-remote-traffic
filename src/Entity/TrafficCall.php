@@ -44,10 +44,11 @@ class TrafficCall extends AbstractEntity
     private string $url;
 
     /**
-     * 0 when nothing came.
+     * 0 when nothing came; none for what has no status to answer — a session
+     * with a mail server, a command —, which `failed` alone tells the end of.
      */
-    #[ORM\Column(name: 'status_code', type: Types::SMALLINT)]
-    private int $statusCode;
+    #[ORM\Column(name: 'status_code', type: Types::SMALLINT, nullable: true)]
+    private ?int $statusCode;
 
     /**
      * Nothing usable came: no answer, one cut on the way, or an error status
@@ -104,7 +105,7 @@ class TrafficCall extends AbstractEntity
         return $this->url;
     }
 
-    public function getStatusCode(): int
+    public function getStatusCode(): ?int
     {
         return $this->statusCode;
     }

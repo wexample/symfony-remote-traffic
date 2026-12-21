@@ -6,8 +6,8 @@ Each request is a `TrafficCall`:
 |---|---|
 | `remoteKey` | The remote asked; null for a request no remote claims |
 | `method`, `url`, `host` | What was asked, credentials redacted; the host with its port when the address names one |
-| `statusCode` | What came back; 0 when nothing did |
-| `failed` | Nothing usable came: no answer, one cut on the way, or a status from 400 |
+| `statusCode` | What came back; 0 when nothing did; none for what has no status to answer — a session with a mail server, a command |
+| `failed` | Nothing usable came: no answer, one cut on the way, or a status from 400 — and, of what has no status, what was stopped |
 | `durationMs` | The time the transfer took |
 | `sentBytes`, `receivedBytes` | How much went and came |
 | `startedAt` | When, in UTC |
