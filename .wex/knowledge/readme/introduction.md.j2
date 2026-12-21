@@ -4,4 +4,4 @@ The remotes tell their requests themselves (`symfony-remote`'s `report_calls`, w
 
 No credential is kept. A request comes already redacted by `php-remote` — the user and password of its address, the query parameters named like a credential, the secrets its remote declares —, then goes through the maskers the application declares for its logs (`symfony-security`).
 
-What an SDK or a binary asks is not seen: only what leaves through php-api or Symfony's HttpClient is. A request that stalls and is given up on is kept as the failure it is, with what the wait said.
+What leaves through php-api or Symfony's HttpClient is seen without anything being written for it; what leaves otherwise is seen where its package tells it — each request of Stripe's SDK (`symfony-remote-payment-stripe`), each session with a mail server (`symfony-remote-imap`), a row with no status. What opens a connection of its own outside these — an SMTP relay, the database, a cache — is not. A request that stalls and is given up on is kept as the failure it is, with what the wait said.
