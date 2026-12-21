@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Wexample\Pseudocode\Attribute\PseudocodeExport;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 use Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository;
 
@@ -16,8 +17,13 @@ use Wexample\SymfonyRemoteTraffic\Repository\TrafficCallRepository;
  *
  * No credential is kept: the address and the texts come redacted by RemoteCall,
  * then go through the app's maskers.
+ *
+ * Exported with its table and columns (assets/data/entity/traffic_call.json):
+ * a Python process writes its own calls in the same table, through the entity
+ * wexample-remote-orm generates from it.
  */
 #[ORM\Entity(repositoryClass: TrafficCallRepository::class)]
+#[PseudocodeExport(inherited: true)]
 #[ORM\Table(name: 'remote_traffic_call')]
 #[ORM\Index(name: 'remote_traffic_call_started', columns: ['started_at'])]
 #[ORM\Index(name: 'remote_traffic_call_remote', columns: ['remote_key', 'started_at'])]

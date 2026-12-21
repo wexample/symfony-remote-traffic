@@ -5,6 +5,7 @@ namespace Wexample\SymfonyRemoteTraffic;
 use LogicException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Wexample\SymfonyHelpers\Class\AbstractBundle;
+use Wexample\SymfonyPseudocode\Interface\PseudocodeBundleInterface;
 use Wexample\SymfonyRemote\WexampleSymfonyRemoteBundle;
 use Wexample\SymfonyRetention\WexampleSymfonyRetentionBundle;
 use Wexample\SymfonySecurity\Helper\SecurityBundleHelper;
@@ -15,9 +16,18 @@ use Wexample\SymfonySecurity\Helper\SecurityBundleHelper;
  * report them (symfony-remote's `report_calls`, turned on here); this bundle
  * keeps them and reads them back; symfony-retention lets them expire, by the
  * policy declared here.
+ *
+ * Its entity is exported (PseudocodeBundleInterface), its table and columns
+ * with it: what wexample-remote-orm generates the Python entity from, which
+ * writes the same table.
  */
-class WexampleSymfonyRemoteTrafficBundle extends AbstractBundle
+class WexampleSymfonyRemoteTrafficBundle extends AbstractBundle implements PseudocodeBundleInterface
 {
+    public static function getPseudocodeSourcePaths(): array
+    {
+        return [__DIR__.'/'];
+    }
+
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);

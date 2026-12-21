@@ -1,0 +1,487 @@
+{
+    "name": "traffic_call",
+    "type": "class",
+    "description": "One request the application made, as its transport reported it (php-remote's\nRemoteCall). Written by TrafficRecorder, through the connection; read back\nby TrafficCallRepository; deleted past the retention.\nNo credential is kept: the address and the texts come redacted by RemoteCall,\nthen go through the app's maskers.\nExported with its table and columns (assets/data/entity/traffic_call.json):\na Python process writes its own calls in the same table, through the entity\nwexample-remote-orm generates from it.",
+    "properties": [
+        {
+            "name": "id",
+            "type": "Symfony\\Component\\Uid\\Uuid",
+            "orm": {
+                "kind": "field",
+                "column": "id",
+                "type": "uuid",
+                "nullable": false,
+                "unique": true,
+                "id": true,
+                "generated": false
+            }
+        },
+        {
+            "name": "remoteKey",
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "orm": {
+                "kind": "field",
+                "column": "remote_key",
+                "type": "string",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 128
+            }
+        },
+        {
+            "name": "method",
+            "type": "string",
+            "orm": {
+                "kind": "field",
+                "column": "method",
+                "type": "string",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 16
+            }
+        },
+        {
+            "name": "host",
+            "type": "string",
+            "orm": {
+                "kind": "field",
+                "column": "host",
+                "type": "string",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 255
+            }
+        },
+        {
+            "name": "url",
+            "type": "string",
+            "orm": {
+                "kind": "field",
+                "column": "url",
+                "type": "text",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "statusCode",
+            "type": "int",
+            "nullable": true,
+            "orm": {
+                "kind": "field",
+                "column": "status_code",
+                "type": "smallint",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "failed",
+            "type": "bool",
+            "orm": {
+                "kind": "field",
+                "column": "failed",
+                "type": "boolean",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "durationMs",
+            "type": "int",
+            "orm": {
+                "kind": "field",
+                "column": "duration_ms",
+                "type": "integer",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "sentBytes",
+            "type": "int",
+            "orm": {
+                "kind": "field",
+                "column": "sent_bytes",
+                "type": "bigint",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "receivedBytes",
+            "type": "int",
+            "orm": {
+                "kind": "field",
+                "column": "received_bytes",
+                "type": "bigint",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "startedAt",
+            "type": "DateTimeImmutable",
+            "orm": {
+                "kind": "field",
+                "column": "started_at",
+                "type": "datetime_immutable",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "error",
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "orm": {
+                "kind": "field",
+                "column": "error",
+                "type": "text",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        {
+            "name": "excerpt",
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "orm": {
+                "kind": "field",
+                "column": "excerpt",
+                "type": "text",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        }
+    ],
+    "methods": [
+        {
+            "type": "method",
+            "name": "__construct"
+        },
+        {
+            "type": "method",
+            "name": "buildEntityPath",
+            "parameters": [
+                {
+                    "type": "string",
+                    "name": "className"
+                }
+            ],
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getEntityKeyName",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getEntityShortName",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getId",
+            "return": {
+                "type": "Symfony\\Component\\Uid\\Uuid"
+            }
+        },
+        {
+            "type": "method",
+            "name": "setId",
+            "parameters": [
+                {
+                    "type": "Symfony\\Component\\Uid\\Uuid",
+                    "name": "id"
+                }
+            ],
+            "return": {
+                "type": "void"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getTableizedName",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getCamelName",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getRemoteKey",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getMethod",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getHost",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getUrl",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getStatusCode",
+            "return": {
+                "type": "int"
+            }
+        },
+        {
+            "type": "method",
+            "name": "isFailed",
+            "return": {
+                "type": "bool"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getDurationMs",
+            "return": {
+                "type": "int"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getSentBytes",
+            "return": {
+                "type": "int"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getReceivedBytes",
+            "return": {
+                "type": "int"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getStartedAt",
+            "return": {
+                "type": "DateTimeImmutable"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getError",
+            "return": {
+                "type": "string"
+            }
+        },
+        {
+            "type": "method",
+            "name": "getExcerpt",
+            "return": {
+                "type": "string"
+            }
+        }
+    ],
+    "orm": {
+        "class": "Wexample\\SymfonyRemoteTraffic\\Entity\\TrafficCall",
+        "table": "remote_traffic_call",
+        "identifier": [
+            "id"
+        ],
+        "indexes": {
+            "remote_traffic_call_started": {
+                "columns": [
+                    "started_at"
+                ]
+            },
+            "remote_traffic_call_remote": {
+                "columns": [
+                    "remote_key",
+                    "started_at"
+                ]
+            },
+            "remote_traffic_call_host": {
+                "columns": [
+                    "host",
+                    "started_at"
+                ]
+            }
+        },
+        "unique_constraints": [],
+        "fields": {
+            "id": {
+                "kind": "field",
+                "column": "id",
+                "type": "uuid",
+                "nullable": false,
+                "unique": true,
+                "id": true,
+                "generated": false
+            },
+            "remoteKey": {
+                "kind": "field",
+                "column": "remote_key",
+                "type": "string",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 128
+            },
+            "method": {
+                "kind": "field",
+                "column": "method",
+                "type": "string",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 16
+            },
+            "host": {
+                "kind": "field",
+                "column": "host",
+                "type": "string",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false,
+                "length": 255
+            },
+            "url": {
+                "kind": "field",
+                "column": "url",
+                "type": "text",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "statusCode": {
+                "kind": "field",
+                "column": "status_code",
+                "type": "smallint",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "failed": {
+                "kind": "field",
+                "column": "failed",
+                "type": "boolean",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "durationMs": {
+                "kind": "field",
+                "column": "duration_ms",
+                "type": "integer",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "sentBytes": {
+                "kind": "field",
+                "column": "sent_bytes",
+                "type": "bigint",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "receivedBytes": {
+                "kind": "field",
+                "column": "received_bytes",
+                "type": "bigint",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "startedAt": {
+                "kind": "field",
+                "column": "started_at",
+                "type": "datetime_immutable",
+                "nullable": false,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "error": {
+                "kind": "field",
+                "column": "error",
+                "type": "text",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            },
+            "excerpt": {
+                "kind": "field",
+                "column": "excerpt",
+                "type": "text",
+                "nullable": true,
+                "unique": false,
+                "id": false,
+                "generated": false
+            }
+        },
+        "associations": []
+    }
+}

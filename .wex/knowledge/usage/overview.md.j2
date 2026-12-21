@@ -70,3 +70,18 @@ wexample_symfony_remote_traffic:
 ```
 
 Nothing is kept any more; what is already there still reads. The remotes go on telling their requests to whoever else listens: `wexample_symfony_remote: { report_calls: false }` leaves the transport itself untouched — an option read when the container is built.
+
+## Written from Python too
+
+A Python process tells its own requests the same way (`wexample-remote`) and writes them in this table through `wexample-remote-orm`, whose entity is generated from what this package ships: `pseudocode/entity/traffic_call.yml` and `assets/data/entity/traffic_call.json`, the latter with its table and columns (`api:export:entities --with-orm`). Both languages redact a call by the same rules, so a row reads alike whoever wrote it.
+
+A column changed here is exported again, or the Python entity writes the table as it was:
+
+```bash
+PKG=vendor/wexample/symfony-remote-traffic
+
+php bin/console pseudocode:generate:pseudocode $PKG/pseudocode $PKG/src -r
+php bin/console api:export:entities --source=$PKG/pseudocode/entity --output=$PKG/assets/data/entity --with-orm
+```
+
+The package's own test (`EntityExportTest`) exports it again from the code and fails while what is shipped differs; run with `WEX_EXPORT_ENTITIES=1`, it writes it in place.
