@@ -3,7 +3,8 @@ framework:
     transports:
       sync: 'sync://'
   http_client:
-    # The app's HttpClient answers from the test's script instead of the network.
+    # The app's HttpClient — what every remote asks through, the configured clients included — answers from the
+    # test's script instead of the network.
     mock_response_factory: Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory
 
 wexample_symfony_security:
@@ -29,19 +30,6 @@ services:
     public: true
 
   Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory: ~
-
-  # The configured client answers from this queue instead of the network.
-  test.mock_handler:
-    class: GuzzleHttp\Handler\MockHandler
-
-  test.handler_stack:
-    class: GuzzleHttp\HandlerStack
-    factory: [GuzzleHttp\HandlerStack, create]
-    arguments: ['@test.mock_handler']
-
-  Wexample\PhpRemote\Class\ApiClientFactory:
-    arguments:
-      $handlerStack: '@test.handler_stack'
 
   test.traffic_recorder:
     alias: Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder

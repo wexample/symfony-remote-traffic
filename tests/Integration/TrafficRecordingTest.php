@@ -6,7 +6,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,8 +21,8 @@ use Wexample\SymfonyRemoteTraffic\Service\TrafficRecorder;
 use Wexample\SymfonyRemoteTraffic\Tests\Fixtures\Http\ScriptedResponseFactory;
 
 /**
- * The fixture app asks through both transports, as an application does; what
- * is kept is read back from the table.
+ * The fixture app asks as an application does — its HttpClient directly, and
+ * a configured client through it; what is kept is read back from the table.
  */
 class TrafficRecordingTest extends KernelTestCase
 {
@@ -71,8 +70,9 @@ class TrafficRecordingTest extends KernelTestCase
 
     public function testAConfiguredClientIsKeptUnderItsKeyWithWhatAnErrorAnswered(): void
     {
-        self::getContainer()->get('test.mock_handler')->append(
-            new GuzzleResponse(403, [], '{"message": "The key s3cr3t-k3y is revoked."}')
+        self::getContainer()->get(ScriptedResponseFactory::class)->responses[] = new MockResponse(
+            '{"message": "The key s3cr3t-k3y is revoked."}',
+            ['http_code' => 403]
         );
 
         try {

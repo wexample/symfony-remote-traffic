@@ -44,7 +44,6 @@
     "wexample/symfony-security": ">=6.0.1"
   },
   "require-dev": {
-    "guzzlehttp/guzzle": "^7.8",
     "phpunit/phpunit": "^13",
     "symfony/http-client": "^7.4 || ^8.0",
     "wexample/symfony-testing": ">=1.0.86"
