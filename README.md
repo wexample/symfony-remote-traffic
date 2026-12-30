@@ -1,6 +1,6 @@
 # symfony-remote-traffic
 
-Version: 2.0.2
+Version: 2.0.3
 
 The requests an application makes to its remotes, kept one row each: where they went, how they ended, how long they took, what an error answered
 

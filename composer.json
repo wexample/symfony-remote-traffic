@@ -3,7 +3,7 @@
   "description": "The requests an application makes to its remotes, kept one row each: where they went, how they ended, how long they took, what an error answered",
   "type": "library",
   "license": "MIT",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyRemoteTraffic\\": "src/"
